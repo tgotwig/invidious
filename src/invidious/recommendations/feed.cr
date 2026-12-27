@@ -151,5 +151,8 @@ module Invidious::Recommendations::Feed
     related = related.reject { |item| hidden.includes?(item["id"].as_s) || hidden.includes?(item["ucid"].as_s) }
     known, unknown = related.partition { |item| watched.includes?(item["id"].as_s) }
     video.info["relatedVideos"] = JSON::Any.new(unknown + known)
+  rescue ex
+    # The video itself is more important than the list next to it
+    LOGGER.error("Recommendations: the videos next to #{video.id} are not personal: #{ex.message}")
   end
 end

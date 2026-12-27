@@ -5,11 +5,11 @@ module Invidious::Recommendations::Learner
   # Called for every video page that is opened. The related videos are already there,
   # so this costs no request.
   def learn(video : Video)
-    related = video.related_videos.compact_map { |item| RelatedVideo.from_hash(item) }
-    return if related.empty?
+    items = video.related_videos
 
     spawn do
-      save(video.id, video.title, video.ucid, related, min_age: 1.hour)
+      related = items.compact_map { |item| RelatedVideo.from_hash(item) }
+      save(video.id, video.title, video.ucid, related, min_age: 1.hour) if !related.empty?
     rescue ex
       LOGGER.error("Recommendations: #{video.id} was not saved: #{ex.message}")
     end

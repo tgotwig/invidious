@@ -53,7 +53,7 @@
                     <input type="hidden" name="title" value="<%= HTML.escape(video.title) %>">
                     <input type="hidden" name="author" value="<%= HTML.escape(video.author) %>">
                     <input type="hidden" name="ucid" value="<%= HTML.escape(video.ucid) %>">
-                    <input type="hidden" name="seed" value="<%= item.seed_id %>">
+                    <input type="hidden" name="seed" value="<%= HTML.escape(item.seed_id || "") %>">
                     <button type="submit" formaction="/recommendation_ajax?action=hide_video&amp;id=<%= video.id %>&amp;referer=<%= referer %>">
                         <i class="icon ion-ios-eye-off"></i> <%= I18n.translate(locale, "recommendations_hide_video") %>
                     </button>
