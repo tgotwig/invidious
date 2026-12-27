@@ -5,7 +5,7 @@ services:
     image: invidious-fork:local
     pull_policy: never
     ports:
-      - 127.0.0.1:3000:3000
+      - 127.0.0.1:${PORT:-3000}:3000
     environment:
       INVIDIOUS_CONFIG: |
         captcha_enabled: false

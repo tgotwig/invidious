@@ -4,10 +4,13 @@ vars:
   LOCAL: docker compose -f scripts/local.compose.yaml
   COMMIT:
     sh: git describe --always --dirty --exclude '*'
+  CRYSTAL:
+    sh: grep -m1 -o '84codes/crystal:[^ ]*' docker/Dockerfile
 tasks:
   default: task build && task open
   build: docker build --pull --build-arg release=1 --label invidious-fork={{.COMMIT}} -f docker/Dockerfile -t {{.IMAGE}} .
-  test: git submodule update --init && docker run --rm -v "$PWD":/invidious -w /invidious --entrypoint sh 84codes/crystal:1.22.3-alpine -c "shards install && crystal spec"
+  test: git submodule update --init && docker run --rm -v "$PWD":/invidious -w /invidious --entrypoint sh {{.CRYSTAL}} -c "shards install && crystal spec"
+  test:e2e: bash scripts/test-e2e.sh
   open: '{{.LOCAL}} up -d --wait && open http://localhost:3000'
   stop: '{{.LOCAL}} down'
   deploy: bash scripts/deploy-server.sh
