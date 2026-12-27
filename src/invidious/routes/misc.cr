@@ -11,6 +11,12 @@ module Invidious::Routes::Misc
       env.redirect "/feed/popular"
     when "Trending"
       env.redirect "/feed/trending"
+    when "Recommended"
+      if user && preferences.recommendations
+        env.redirect "/feed/recommended"
+      else
+        env.redirect "/feed/popular"
+      end
     when "Subscriptions"
       if user
         env.redirect "/feed/subscriptions"

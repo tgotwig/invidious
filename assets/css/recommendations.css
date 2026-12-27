@@ -1,0 +1,132 @@
+/* Page "Recommended". The colors follow the themes of default.css. */
+
+body {
+  --menu-background: #fff;
+  --menu-border: #ccc;
+  --menu-hover: #eee;
+}
+
+body.dark-theme {
+  --menu-background: #303030;
+  --menu-border: #5e5e5e;
+  --menu-hover: #444;
+}
+
+@media (prefers-color-scheme: dark) {
+  body.no-theme {
+    --menu-background: #303030;
+    --menu-border: #5e5e5e;
+    --menu-hover: #444;
+  }
+}
+
+/* Buttons above the videos: "All", "New uploads", topics... */
+.recommendation-filters {
+  display: flex;
+  margin-top: 0.5em;
+  margin-bottom: 1em;
+}
+
+.recommendation-topics {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  min-width: 0;
+}
+
+.recommendation-topics > .pure-button {
+  flex: none;
+  margin: 0;
+  padding: 0.4em 0.9em;
+  border-radius: 1.2em;
+}
+
+/* On a phone it's one row that can be scrolled sideways */
+@media (max-width: 767px) {
+  .recommendation-topics {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .recommendation-topics::-webkit-scrollbar { display: none; }
+}
+
+.recommendation-manager {
+  flex: none;
+  padding-left: 0.6em;
+  font-size: 150%;
+}
+
+.recommendation-note { text-align: center; }
+
+/* Menu with the buttons "Not interested" and "Don't recommend this channel". It's never wider
+   than the video, so it always fits on the screen. */
+.recommendation > .h-box { position: relative; }
+
+.recommendation-menu {
+  flex: none;
+  margin-left: 0.5em;
+}
+
+.recommendation-menu > summary {
+  padding: 0 0.5em;
+  font-size: 140%;
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.recommendation-menu > summary::-webkit-details-marker { display: none; }
+
+.recommendation-menu > form {
+  position: absolute;
+  z-index: 200;
+  left: 1em;
+  right: 1em;
+  max-width: 20em;
+  margin-left: auto;
+  padding: 0.5em 0;
+  border: 1px solid var(--menu-border);
+  border-radius: 6px;
+  background-color: var(--menu-background);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+
+.recommendation-menu p {
+  margin: 0;
+  padding: 0.3em 1em 0.6em;
+  font-size: 85%;
+  opacity: 0.8;
+}
+
+.recommendation-menu button {
+  display: flex;
+  gap: 0.7em;
+  width: 100%;
+  padding: 0.6em 1em;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.recommendation-menu button:hover,
+.recommendation-menu button:focus-visible { background-color: var(--menu-hover); }
+
+.recommendation-menu button > .icon { width: 1em; }
+
+/* Replaces a hidden video */
+.recommendation-undo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8em;
+  aspect-ratio: 16 / 9;
+  border: 1px dashed var(--menu-border);
+  text-align: center;
+}

@@ -1,0 +1,31 @@
+<% content_for "header" do %>
+<title><%= I18n.translate(locale, "recommendations_manager") %> - Invidious</title>
+<% end %>
+
+<div class="h-box">
+    <h3><%= I18n.translate(locale, "recommendations_manager") %></h3>
+
+    <% if videos.empty? && channels.empty? %>
+        <p><%= I18n.translate(locale, "recommendations_manager_empty") %></p>
+    <% end %>
+
+    <% { {"recommendations_hidden_channels", channels, "/channel/"}, {"recommendations_hidden_videos", videos, "/watch?v="} }.each do |label, entries, url| %>
+        <% if !entries.empty? %>
+            <h4><%= I18n.translate(locale, label) %></h4>
+        <% end %>
+
+        <% entries.each do |entry| %>
+            <div class="pure-g">
+                <div class="pure-u-3-4">
+                    <p dir="auto"><a href="<%= url %><%= HTML.escape(entry.id) %>"><%= HTML.escape(entry.title) %></a></p>
+                </div>
+                <div class="pure-u-1-4" style="text-align:right">
+                    <form method="post" action="/recommendation_ajax?action=show_<%= entry.kind %>&amp;id=<%= HTML.escape(entry.id) %>&amp;referer=/recommendation_manager">
+                        <input type="hidden" name="csrf_token" value="<%= HTML.escape(env.get?("csrf_token").try &.as(String) || "") %>">
+                        <button type="submit" class="pure-button pure-button-secondary"><%= I18n.translate(locale, "recommendations_show_again") %></button>
+                    </form>
+                </div>
+            </div>
+        <% end %>
+    <% end %>
+</div>

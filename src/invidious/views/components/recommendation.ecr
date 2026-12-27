@@ -1,0 +1,80 @@
+<%-
+  video = item.video
+  link_url = "/watch?v=#{video.id}"
+  endpoint_params = "?v=#{video.id}"
+
+  reason = case item.source
+           when .upload?      then I18n.translate(locale, "recommendations_reason_upload")
+           when .rediscovery? then I18n.translate(locale, "recommendations_reason_old", item.seed_title)
+           else                    I18n.translate(locale, "recommendations_reason", item.seed_title)
+           end
+-%>
+
+<div class="pure-u-1 pure-u-md-1-4 recommendation" data-id="<%= video.id %>" data-ucid="<%= HTML.escape(video.ucid) %>">
+    <div class="h-box">
+        <div class="thumbnail">
+            <%- if !preferences.thin_mode -%>
+                <a tabindex="-1" href="<%= link_url %>">
+                    <img loading="lazy" class="thumbnail" src="/vi/<%= video.id %>/mqdefault.jpg" alt="" />
+                </a>
+            <%- else -%>
+                <div class="thumbnail-placeholder"></div>
+            <%- end -%>
+
+            <div class="bottom-right-overlay">
+                <p class="length"><%= recode_length_seconds(video.length_seconds) %></p>
+            </div>
+        </div>
+
+        <div class="video-card-row">
+            <a href="<%= link_url %>"><p dir="auto"><%= HTML.escape(video.title) %></p></a>
+        </div>
+
+        <div class="video-card-row flexible">
+            <div class="flex-left">
+                <% if video.ucid.empty? %>
+                    <p class="channel-name" dir="auto"><%= HTML.escape(video.author) %></p>
+                <% else %>
+                    <a href="/channel/<%= HTML.escape(video.ucid) %>">
+                        <p class="channel-name" dir="auto"><%= HTML.escape(video.author) %>
+                            <%- if video.verified? %>&nbsp;<i class="icon ion ion-md-checkmark-circle"></i><% end -%>
+                        </p>
+                    </a>
+                <% end %>
+            </div>
+
+            <%= rendered "components/video-context-buttons" %>
+
+            <details class="recommendation-menu">
+                <summary title="<%= HTML.escape(reason) %>"><i class="icon ion-md-more"></i></summary>
+                <form method="post" action="/recommendation_ajax">
+                    <p dir="auto"><%= HTML.escape(reason) %></p>
+                    <input type="hidden" name="csrf_token" value="<%= HTML.escape(env.get?("csrf_token").try &.as(String) || "") %>">
+                    <input type="hidden" name="title" value="<%= HTML.escape(video.title) %>">
+                    <input type="hidden" name="author" value="<%= HTML.escape(video.author) %>">
+                    <input type="hidden" name="ucid" value="<%= HTML.escape(video.ucid) %>">
+                    <input type="hidden" name="seed" value="<%= item.seed_id %>">
+                    <button type="submit" formaction="/recommendation_ajax?action=hide_video&amp;id=<%= video.id %>&amp;referer=<%= referer %>">
+                        <i class="icon ion-ios-eye-off"></i> <%= I18n.translate(locale, "recommendations_hide_video") %>
+                    </button>
+                    <% if !video.ucid.empty? %>
+                        <button type="submit" formaction="/recommendation_ajax?action=hide_channel&amp;id=<%= HTML.escape(video.ucid) %>&amp;referer=<%= referer %>">
+                            <i class="icon ion-ios-close-circle-outline"></i> <%= I18n.translate(locale, "recommendations_hide_channel") %>
+                        </button>
+                    <% end %>
+                </form>
+            </details>
+        </div>
+
+        <div class="video-card-row flexible">
+            <div class="flex-left">
+                <% if video.published > 0 %>
+                    <p class="video-data" dir="auto"><%= I18n.translate(locale, "Shared `x` ago", recode_date(Time.unix(video.published), locale)) %></p>
+                <% end %>
+            </div>
+            <div class="flex-right">
+                <p class="video-data" dir="auto"><%= I18n.translate_count(locale, "generic_views_count", video.views, I18n::NumberFormatting::Short) %></p>
+            </div>
+        </div>
+    </div>
+</div>

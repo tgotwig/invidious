@@ -54,6 +54,11 @@ module Invidious::Routes::Watch
       return Errors.error_template(500, ex)
     end
 
+    if user && preferences.recommendations
+      Invidious::Recommendations::Learner.learn(video)
+      Invidious::Recommendations::Feed.personalize(video, user)
+    end
+
     if preferences.annotations_subscribed &&
        subscriptions.includes?(video.ucid) &&
        (env.params.query["iv_load_policy"]? || "1") == "1"

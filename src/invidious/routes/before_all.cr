@@ -94,6 +94,7 @@ module Invidious::Routes::BeforeAll
         csrf_token = Invidious::Helpers::Tokens.generate_response(sid, {
           ":authorize_token",
           ":playlist_ajax",
+          ":recommendation_ajax",
           ":signout",
           ":subscription_ajax",
           ":token_ajax",

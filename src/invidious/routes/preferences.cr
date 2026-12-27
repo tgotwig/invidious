@@ -54,6 +54,8 @@ module Invidious::Routes::PreferencesRoute
     watch_history ||= "off"
     watch_history = watch_history == "on"
 
+    recommendations = env.params.body["recommendations"]? == "on"
+
     speed = env.params.body["speed"]?.try &.as(String).to_f32?
     speed ||= CONFIG.default_user_preferences.speed
 
@@ -102,7 +104,7 @@ module Invidious::Routes::PreferencesRoute
     default_home = env.params.body["default_home"]?.try &.as(String) || CONFIG.default_user_preferences.default_home
 
     feed_menu = [] of String
-    4.times do |index|
+    5.times do |index|
       option = env.params.body["feed_menu[#{index}]"]?.try &.as(String) || ""
       if !option.empty?
         feed_menu << option
@@ -164,6 +166,7 @@ module Invidious::Routes::PreferencesRoute
       listen:                      listen,
       local:                       local,
       watch_history:               watch_history,
+      recommendations:             recommendations,
       locale:                      locale,
       max_results:                 max_results,
       notifications_only:          notifications_only,
@@ -198,7 +201,7 @@ module Invidious::Routes::PreferencesRoute
         CONFIG.default_user_preferences.default_home = env.params.body["admin_default_home"]?.try &.as(String) || CONFIG.default_user_preferences.default_home
 
         admin_feed_menu = [] of String
-        4.times do |index|
+        5.times do |index|
           option = env.params.body["admin_feed_menu[#{index}]"]?.try &.as(String) || ""
           if !option.empty?
             admin_feed_menu << option

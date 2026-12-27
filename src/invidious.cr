@@ -47,6 +47,7 @@ require "./invidious/channels/*"
 require "./invidious/playlists/*"
 require "./invidious/feeds/*"
 require "./invidious/user/*"
+require "./invidious/recommendations/*"
 require "./invidious/search/*"
 require "./invidious/routes/**"
 require "./invidious/jobs/base_job"
@@ -167,6 +168,7 @@ LOGGER = Invidious::LogHandler.new(OUTPUT, CONFIG.log_level, CONFIG.colorize_log
 
 # Check table integrity
 Invidious::Database.check_integrity(CONFIG)
+Invidious::Database::Recommendations.create_tables
 
 {% if !flag?(:skip_videojs_download) %}
   # Resolve player dependencies. This is done at compile time.
@@ -212,6 +214,8 @@ Invidious::Jobs.register Invidious::Jobs::NotificationJob.new(NOTIFICATION_CHANN
 Invidious::Jobs.register Invidious::Jobs::ClearExpiredItemsJob.new
 
 Invidious::Jobs.register Invidious::Jobs::InstanceListRefreshJob.new
+
+Invidious::Jobs.register Invidious::Jobs::RefreshRecommendationsJob.new
 
 Invidious::Jobs.start_all
 

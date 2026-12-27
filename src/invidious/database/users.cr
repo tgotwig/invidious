@@ -70,6 +70,8 @@ module Invidious::Database::Users
   end
 
   def clear_watch_history(user : User)
+    Recommendations.clear_impressions(user)
+
     request = <<-SQL
       UPDATE users
       SET watched = '{}'

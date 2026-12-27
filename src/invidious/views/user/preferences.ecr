@@ -183,7 +183,7 @@
             </div>
 
             <% if env.get?("user") %>
-                <% feed_options = {"", "Popular", "Trending", "Subscriptions", "Playlists"} %>
+                <% feed_options = {"", "Recommended", "Popular", "Trending", "Subscriptions", "Playlists"} %>
             <% else %>
                 <% feed_options = {"", "Popular", "Trending"} %>
             <% end %>
@@ -233,6 +233,11 @@
                 <div class="pure-control-group">
                     <label for="watch_history"><%= I18n.translate(locale, "preferences_watch_history_label") %></label>
                     <input name="watch_history" id="watch_history" type="checkbox" <% if preferences.watch_history %>checked<% end %>>
+                </div>
+
+                <div class="pure-control-group">
+                    <label for="recommendations"><%= I18n.translate(locale, "preferences_recommendations_label") %></label>
+                    <input name="recommendations" id="recommendations" type="checkbox" <% if preferences.recommendations %>checked<% end %>>
                 </div>
 
                 <div class="pure-control-group">

@@ -1,0 +1,66 @@
+<% content_for "header" do %>
+<title><%= I18n.translate(locale, "Recommended") %> - Invidious</title>
+<link rel="stylesheet" href="/css/recommendations.css?v=<%= ASSET_COMMIT %>">
+<% end %>
+
+<%= rendered "components/feed_menu" %>
+
+<%-
+  filters = [
+    {nil, I18n.translate(locale, "recommendations_all")},
+    {Invidious::Recommendations::Feed::NEW_UPLOADS, I18n.translate(locale, "recommendations_new_uploads")},
+    {Invidious::Recommendations::Feed::NEW_CHANNELS, I18n.translate(locale, "recommendations_new_channels")},
+  ]
+  list.topics.each { |topic| filters << {topic.term, topic.name} }
+-%>
+
+<div class="h-box recommendation-filters">
+    <div class="recommendation-topics">
+        <% filters.each do |value, name| %>
+            <a href="<%= base_url %><% if value %>&amp;filter=<%= URI.encode_www_form(value) %><% end %>"
+               class="pure-button <%= value == filter ? "pure-button-primary" : "pure-button-secondary" %>"
+               <% if value == filter %>aria-current="page"<% end %>><%= HTML.escape(name) %></a>
+        <% end %>
+    </div>
+    <a class="recommendation-manager" href="/recommendation_manager" title="<%= I18n.translate(locale, "recommendations_manager") %>">
+        <i class="icon ion-ios-eye-off"></i>
+    </a>
+</div>
+
+<% if !list.complete? %>
+    <p class="h-box recommendation-note">
+        <%= I18n.translate(locale, "recommendations_learning", {"learned" => list.learned.to_s, "total" => list.total.to_s}) %>
+    </p>
+<% elsif items.empty? %>
+    <p class="h-box recommendation-note"><%= I18n.translate(locale, "recommendations_empty") %></p>
+<% end %>
+
+<%- # Without JavaScript, the buttons come back to this address -%>
+<%- referer = URI.encode_www_form("#{page_url}&page=#{page}") -%>
+
+<div class="pure-g" id="recommendations">
+    <% items.each do |item| %>
+        <%= rendered "components/recommendation" %>
+    <% end %>
+</div>
+
+<%=
+  IV::Frontend::Pagination.nav_numeric(locale,
+    base_url: page_url,
+    current_page: page,
+    show_next: show_next
+  )
+%>
+
+<script id="recommendations_data" type="application/json">
+<%=
+{
+    "list"           => list.id,
+    "csrf_token"     => env.get?("csrf_token").try &.as(String) || "",
+    "video_hidden"   => I18n.translate(locale, "recommendations_video_hidden"),
+    "channel_hidden" => I18n.translate(locale, "recommendations_channel_hidden"),
+    "undo"           => I18n.translate(locale, "recommendations_undo"),
+}.to_pretty_json
+%>
+</script>
+<script src="/js/recommendations.js?v=<%= ASSET_COMMIT %>"></script>
