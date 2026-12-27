@@ -32,6 +32,7 @@ Lint/NotNil:
 Lint/SpecFilename:
   Excluded:
     - spec/parsers_helper.cr
+    - spec/recommendations_helper.cr
 
 #
 # Style
