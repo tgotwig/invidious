@@ -1,0 +1,14 @@
+version: "3"
+vars:
+  IMAGE: invidious-fork:local
+  LOCAL: docker compose -f scripts/local.compose.yaml
+  COMMIT:
+    sh: git describe --always --dirty --exclude '*'
+tasks:
+  default: task build && task open
+  build: docker build --pull --build-arg release=1 --label invidious-fork={{.COMMIT}} -f docker/Dockerfile -t {{.IMAGE}} .
+  test: git submodule update --init && docker run --rm -v "$PWD":/invidious -w /invidious --entrypoint sh 84codes/crystal:1.22.3-alpine -c "shards install && crystal spec"
+  open: '{{.LOCAL}} up -d --wait && open http://localhost:3000'
+  stop: '{{.LOCAL}} down'
+  deploy: bash scripts/deploy-server.sh
+  update: git fetch --tags origin && git rebase "$(git tag --list 'v2.*' --sort=-version:refname | head -1)"
