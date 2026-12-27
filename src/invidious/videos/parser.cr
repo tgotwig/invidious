@@ -251,6 +251,9 @@ module Invidious::Videos::Parser
       if item = element["compactVideoRenderer"]?
         related_video = self.parse_related_video(item)
         related << JSON::Any.new(related_video) if related_video
+      elsif item = element["lockupViewModel"]?
+        related_video = self.parse_related_lockup(item)
+        related << JSON::Any.new(related_video) if related_video
       end
     end
 
