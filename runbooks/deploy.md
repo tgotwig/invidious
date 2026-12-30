@@ -14,7 +14,7 @@
 
 A workflow in the private Gitea repo `yattee-deploy` looks for a new release:
 
-1. Gitea starts the job every Sunday and Wednesday at 19:00. If the Mac is asleep, the job waits up to 24 hours.
+1. Gitea starts the job every day at 19:00. If the Mac is asleep, the job waits up to 24 hours.
 2. `gitea-runner` on the Mac runs [update-server.sh](../scripts/update-server.sh).
 3. If there is a new release, our commits get on top of it. Then it runs the tests, `task deploy` and pushes the fork.
 4. If something fails, it opens an issue in `yattee-deploy` and Gitea sends it by mail.
