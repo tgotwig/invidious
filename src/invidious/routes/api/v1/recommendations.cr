@@ -48,4 +48,54 @@ module Invidious::Routes::API::V1::Recommendations
       end
     end
   end
+
+  # POST /api/v1/auth/recommendations/shown
+  #
+  # Videos that were on the screen for a moment. Without a click, they go down in the next list.
+  #
+  # Body: "videoIds"
+  def mark_shown(env)
+    user = env.get("user").as(User)
+
+    ids = env.params.json["videoIds"]?.as?(Array(JSON::Any)).try &.compact_map(&.as_s?)
+    return Errors.error_json(400, "Invalid videoIds.") if !ids
+
+    ids.select! { |id| validate_video_id(id) }
+    Database::Recommendations.add_impressions(user, ids.first(MAX_ITEMS_PER_PAGE))
+    env.response.status_code = 204
+  end
+
+  # POST /api/v1/auth/recommendations/hidden/:id
+  #
+  # The user is not interested in this video.
+  #
+  # Body: "title" and "authorId" of the video, and the "list" that it is from
+  def hide_video(env)
+    user = env.get("user").as(User)
+
+    id = env.params.url["id"]
+    return Errors.error_json(400, InvalidVideoID.new(id)) if !validate_video_id(id)
+
+    title, ucid, list = {"title", "authorId", "list"}.map { |name| env.params.json[name]?.as?(String) }
+    # Only the list knows which watched video led to this one
+    item = Feed.find(user, list).try &.items.find(&.video.id.== id)
+
+    feedback = Database::Recommendations::Feedback.new(
+      kind: "video",
+      id: id,
+      title: title.presence.try(&.[0, 200]) || id,
+      ucid: ucid || "",
+      seed: item.try &.seed_id,
+    )
+    Database::Recommendations.insert_feedback(user, feedback)
+    env.response.status_code = 204
+  end
+
+  # DELETE /api/v1/auth/recommendations/hidden/:id
+  def show_video(env)
+    user = env.get("user").as(User)
+
+    Database::Recommendations.delete_feedback(user, "video", env.params.url["id"])
+    env.response.status_code = 204
+  end
 end

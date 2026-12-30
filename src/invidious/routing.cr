@@ -310,6 +310,9 @@ module Invidious::Routing
 
       get "/api/v1/auth/feed", {{ namespace }}::Authenticated, :feed
       get "/api/v1/auth/recommendations", {{ namespace }}::Recommendations, :feed
+      post "/api/v1/auth/recommendations/shown", {{ namespace }}::Recommendations, :mark_shown
+      post "/api/v1/auth/recommendations/hidden/:id", {{ namespace }}::Recommendations, :hide_video
+      delete "/api/v1/auth/recommendations/hidden/:id", {{ namespace }}::Recommendations, :show_video
 
       get "/api/v1/auth/subscriptions", {{ namespace }}::Authenticated, :get_subscriptions
       post "/api/v1/auth/subscriptions/:ucid", {{ namespace }}::Authenticated, :subscribe_channel
