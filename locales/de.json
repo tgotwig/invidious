@@ -447,6 +447,7 @@
     "generic_playlists_count_plural": "{{count}} Wiedergabelisten",
     "preferences_watch_history_label": "Wiedergabeverlauf aktivieren: ",
     "preferences_recommendations_label": "Videos passend zum Wiedergabeverlauf empfehlen: ",
+    "preferences_hide_beards_label": "Keine Videos mit Bart auf dem Vorschaubild empfehlen: ",
     "English (United Kingdom)": "Englisch (Vereinigtes Königreich)",
     "English (United States)": "Englisch (Vereinigte Staaten)",
     "Dutch (auto-generated)": "Niederländisch (automatisch generiert)",

@@ -1,7 +1,7 @@
 require "./base.cr"
 
 #
-# This module contains functions related to the tables "related_videos",
+# This module contains functions related to the tables "related_videos", "thumbnail_beards",
 # "recommendation_feedback" and "recommendation_impressions".
 #
 module Invidious::Database::Recommendations
@@ -110,11 +110,54 @@ module Invidious::Database::Recommendations
 
   def delete_expired
     PG_DB.exec("DELETE FROM related_videos WHERE updated < now() - interval '90 days'")
+    PG_DB.exec("DELETE FROM thumbnail_beards WHERE updated < now() - interval '90 days'")
     PG_DB.exec("DELETE FROM recommendation_impressions WHERE updated < now() - interval '60 days'")
   end
 
   # Users who did not switch the recommendations off
   private ENABLED = "coalesce(u.preferences::json ->> 'recommendations', 'true') = 'true'"
+
+  # -------------------
+  #  Beards
+  # -------------------
+
+  # Videos that could be recommended, but nobody has looked for a beard on their thumbnail yet.
+  # New uploads and the videos that are in most lists come first. Old results are checked again
+  # at the end, because the thumbnail could have changed.
+  def select_unchecked(min_length : Int, limit : Int) : Array(String)
+    request = <<-SQL
+      WITH candidates AS (
+        SELECT item ->> 'id' AS id, false AS upload
+        FROM related_videos, json_array_elements(related::json) AS item
+        WHERE (item ->> 'length_seconds')::int >= $1
+        UNION ALL
+        SELECT id, true FROM channel_videos
+        WHERE length_seconds >= $1 AND published > now() - interval '14 days'
+      )
+      SELECT c.id FROM candidates c
+      LEFT JOIN thumbnail_beards b ON b.id = c.id
+      WHERE b.id IS NULL OR b.updated < now() - interval '60 days'
+      GROUP BY c.id, b.id
+      ORDER BY b.id IS NOT NULL, bool_or(c.upload) DESC, count(*) DESC
+      LIMIT $2
+      SQL
+
+    return PG_DB.query_all(request, min_length, limit, as: String)
+  end
+
+  def upsert_beard(id : String, probability : Float64?)
+    request = <<-SQL
+      INSERT INTO thumbnail_beards (id, probability, updated)
+      VALUES ($1, $2, now())
+      ON CONFLICT (id) DO UPDATE SET probability = $2, updated = now()
+      SQL
+
+    PG_DB.exec(request, id, probability)
+  end
+
+  def select_beardless(min_probability : Float64) : Array(String)
+    return PG_DB.query_all("SELECT id FROM thumbnail_beards WHERE probability < $1", min_probability, as: String)
+  end
 
   # -------------------
   #  Channels

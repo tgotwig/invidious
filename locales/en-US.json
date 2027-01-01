@@ -78,6 +78,7 @@
     "preferences_local_label": "Proxy videos: ",
     "preferences_watch_history_label": "Enable watch history: ",
     "preferences_recommendations_label": "Recommend videos that fit your watch history: ",
+    "preferences_hide_beards_label": "Don't recommend videos with a beard on the thumbnail: ",
     "preferences_speed_label": "Default speed: ",
     "preferences_quality_label": "Preferred video quality: ",
     "preferences_quality_option_dash": "DASH (adaptive quality)",

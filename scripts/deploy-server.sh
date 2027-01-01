@@ -10,7 +10,7 @@ STACK=${STACK:-docker/end-user/invidious}
 task build
 task test:e2e
 ssh "$SERVER" 'docker tag invidious-fork:local invidious-fork:before 2>/dev/null || true'
-docker save invidious-fork:local | ssh "$SERVER" docker load
+docker save invidious-fork:local invidious-fork-beards:local | ssh "$SERVER" docker load
 ssh "$SERVER" bash -s -- "$STACK" <<'REMOTE'
 cd "$1" || exit 1
 

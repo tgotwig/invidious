@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# E2E test of the built image: a new user watches a video and gets a recommendation,
-# on the page and in an app that uses the API.
+# E2E test of the built images: a new user watches a video and gets a recommendation,
+# on the page and in an app that uses the API. It disappears if its thumbnail shows a beard.
 # Everything is local, so a problem of YouTube can't break the test.
 set -euo pipefail
 
@@ -15,7 +15,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-docker compose up --detach --wait --quiet-pull invidious
+docker compose up --detach --wait --quiet-pull invidious beard-detector
 url="http://$(docker compose port invidious 3000)"
 get() { curl --silent --show-error --fail --max-time 20 --cookie "$COOKIES" --cookie-jar "$COOKIES" "$@"; }
 sql() { docker compose exec -T invidious-db psql --quiet --tuples-only --no-align --username kemal --set ON_ERROR_STOP=1 invidious; }
@@ -61,3 +61,19 @@ post hidden/bbbbbbbbbbb "{\"title\": \"The best chess openings\", \"authorId\": 
 get "$api/hidden/bbbbbbbbbbb" --request DELETE
 is_recommended || fail "The API does not show the video again"
 echo "✅ E2E: an app reports a shown video, hides it and shows it again"
+
+sql <<'SQL'
+UPDATE users SET preferences = preferences::jsonb || '{"hide_beards": true}';
+SQL
+! is_recommended || fail "A video is recommended although nobody has checked its thumbnail for a beard"
+sql <<<"INSERT INTO thumbnail_beards (id, probability, updated) VALUES ('bbbbbbbbbbb', 0.1, now())"
+is_recommended || fail "A video without a beard is not recommended"
+sql <<<"UPDATE thumbnail_beards SET probability = 0.9"
+! is_recommended || fail "A video with a beard is recommended"
+echo "✅ E2E: videos with a beard on the thumbnail are left out"
+
+detector="http://$(docker compose port beard-detector 8000)"
+detect() { curl --silent --show-error --fail --data-binary "@beard-detector/test/$1.jpg" "$detector"; }
+[[ $(detect beard) == '{"beard": 0.9'* ]] || fail "The detector does not see the beard"
+[[ $(detect no-beard) == '{"beard": 0.0'* ]] || fail "The detector sees a beard that isn't there"
+echo "✅ E2E: the detector knows who has a beard"

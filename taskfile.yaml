@@ -1,6 +1,7 @@
 version: "3"
 vars:
   IMAGE: invidious-fork:local
+  DETECTOR: invidious-fork-beards:local
   LOCAL: docker compose -f scripts/local.compose.yaml
   COMMIT:
     sh: git describe --always --dirty --exclude '*'
@@ -8,7 +9,10 @@ vars:
     sh: grep -m1 -o '84codes/crystal:[^ ]*' docker/Dockerfile
 tasks:
   default: task build && task open
-  build: docker build --pull --build-arg release=1 --label invidious-fork={{.COMMIT}} -f docker/Dockerfile -t {{.IMAGE}} .
+  build:
+    deps: [build:invidious, build:detector]
+  build:invidious: docker build --pull --build-arg release=1 --label invidious-fork={{.COMMIT}} -f docker/Dockerfile -t {{.IMAGE}} .
+  build:detector: docker build --pull --label invidious-fork={{.COMMIT}} -t {{.DETECTOR}} beard-detector
   test: git submodule update --init && docker run --rm -v "$PWD":/invidious -w /invidious --entrypoint sh {{.CRYSTAL}} -c "shards install && crystal spec"
   test:e2e: bash scripts/test-e2e.sh
   open: '{{.LOCAL}} up -d --wait && open http://localhost:3000'

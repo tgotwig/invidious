@@ -99,6 +99,10 @@ module Invidious::Recommendations::Feed
     today = Time.utc.to_s("%F")
     profile.older = database.select_random_related(newest_first.skip(RECENT), today, OLDER).map { |row| to_seed(row) }
 
+    if user.preferences.hide_beards && CONFIG.beard_detector_url
+      profile.beardless = database.select_beardless(BeardDetector::MIN_PROBABILITY).to_set
+    end
+
     load_uploads(profile, user)
     load_feedback(profile, user)
 

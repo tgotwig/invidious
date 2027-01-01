@@ -55,6 +55,7 @@ module Invidious::Routes::PreferencesRoute
     watch_history = watch_history == "on"
 
     recommendations = env.params.body["recommendations"]? == "on"
+    hide_beards = env.params.body["hide_beards"]? == "on"
 
     speed = env.params.body["speed"]?.try &.as(String).to_f32?
     speed ||= CONFIG.default_user_preferences.speed
@@ -167,6 +168,7 @@ module Invidious::Routes::PreferencesRoute
       local:                       local,
       watch_history:               watch_history,
       recommendations:             recommendations,
+      hide_beards:                 hide_beards,
       locale:                      locale,
       max_results:                 max_results,
       notifications_only:          notifications_only,

@@ -1,7 +1,7 @@
 # deploy
 
 1. Run `task test`.
-2. Run `task deploy`. It builds Invidious in Docker on the Mac, tests the image, copies it to the Pi and restarts `invidious` there. If the new version does not start, the version from before runs again.
+2. Run `task deploy`. It builds Invidious and the [beard detector](../beard-detector/README.md) in Docker on the Mac, tests the images, copies them to the Pi and restarts `invidious` there. If the new version does not start, the version from before runs again.
 3. Open Invidious and test the change.
 
 ## Look at a change before the deploy
@@ -10,7 +10,7 @@
 2. Register an account there and test the change.
 3. Run `task stop` at the end. It also deletes the account.
 
-## Twice a week: get the newest release of Invidious
+## Every day: get the newest release of Invidious
 
 A workflow in the private Gitea repo `yattee-deploy` looks for a new release:
 

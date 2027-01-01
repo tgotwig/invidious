@@ -47,6 +47,14 @@ Spectator.describe Invidious::Recommendations::Engine do
       expect(ids(rank(profile))).to eq(["D1"])
     end
 
+    it "leaves out thumbnails with a beard, and the ones that nobody has checked" do
+      profile.recent = [seed("w1", "A1", "B1")]
+      profile.uploads = [related_video("C1", days_old: 1), related_video("D1", days_old: 1)]
+      profile.watch_rates.merge!({"C" => 0.5, "D" => 0.5})
+      profile.beardless = Set{"B1", "D1"}
+      expect(ids(rank(profile))).to contain_exactly("B1", "D1").in_any_order
+    end
+
     it "mixes new uploads in, but only from channels that the user watches" do
       profile.recent = [seed("w1", "A1", "B1")]
       profile.uploads = [related_video("C1", days_old: 1), related_video("D1", days_old: 1)]

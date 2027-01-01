@@ -33,6 +33,7 @@ struct ConfigPreferences
   property locale : String = "en-US"
   property watch_history : Bool = true
   property recommendations : Bool = true
+  property hide_beards : Bool = false
   property max_results : Int32 = 40
   property notifications_only : Bool = false
   property player_style : String = "invidious"
@@ -184,6 +185,9 @@ class Config
 
   # Invidious companion API key
   property invidious_companion_key : String = ""
+
+  # The service in `beard-detector`, e.g "http://beard-detector:8000". It's needed for the preference `hide_beards`.
+  property beard_detector_url : String? = nil
 
   # Saved cookies in "name1=value1; name2=value2..." format
   @[YAML::Field(converter: Preferences::StringToCookies)]

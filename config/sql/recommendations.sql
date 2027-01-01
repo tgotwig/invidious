@@ -16,6 +16,23 @@ CREATE TABLE IF NOT EXISTS public.related_videos
 
 GRANT ALL ON TABLE public.related_videos TO current_user;
 
+-- Table: public.thumbnail_beards
+--
+-- Probability that the thumbnail of a video shows somebody with a beard, or null if there is
+-- no thumbnail. The same for all users.
+
+-- DROP TABLE public.thumbnail_beards;
+
+CREATE TABLE IF NOT EXISTS public.thumbnail_beards
+(
+  id text NOT NULL,
+  probability real,
+  updated timestamp with time zone NOT NULL,
+  CONSTRAINT thumbnail_beards_pkey PRIMARY KEY (id)
+);
+
+GRANT ALL ON TABLE public.thumbnail_beards TO current_user;
+
 -- Table: public.recommendation_feedback
 --
 -- "Not interested" (kind "video") and "Don't recommend channel" (kind "channel").

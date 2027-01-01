@@ -26,6 +26,7 @@ struct Preferences
   property local : Bool = CONFIG.default_user_preferences.local
   property watch_history : Bool = CONFIG.default_user_preferences.watch_history
   property recommendations : Bool = CONFIG.default_user_preferences.recommendations
+  property hide_beards : Bool = CONFIG.default_user_preferences.hide_beards
   property vr_mode : Bool = CONFIG.default_user_preferences.vr_mode
   property show_nick : Bool = CONFIG.default_user_preferences.show_nick
 

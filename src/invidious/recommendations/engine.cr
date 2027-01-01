@@ -33,6 +33,9 @@ module Invidious::Recommendations
     # How often a video was already shown in the feed, without getting a click
     property impressions = Hash(String, Float64).new(0.0)
 
+    # Videos that were checked and have no beard on the thumbnail, or nil if the user doesn't mind beards
+    property beardless : Set(String)? = nil
+
     # What the user said: "not interested" and "don't recommend this channel"
     property hidden_videos = Set(String).new
     property hidden_channels = Set(String).new
@@ -172,7 +175,8 @@ module Invidious::Recommendations
       video.length_seconds >= MIN_LENGTH &&
         !profile.watched.includes?(video.id) &&
         !profile.hidden_videos.includes?(video.id) &&
-        !profile.hidden_channels.includes?(video.channel)
+        !profile.hidden_channels.includes?(video.channel) &&
+        profile.beardless.try(&.includes?(video.id)) != false
     end
 
     # What was already shown goes down, and a bit of luck makes every visit different

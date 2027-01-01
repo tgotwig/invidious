@@ -9,6 +9,7 @@ services:
     environment:
       INVIDIOUS_CONFIG: |
         captcha_enabled: false
+        beard_detector_url: http://beard-detector:8000
         check_tables: true
         db: { user: kemal, password: kemal, host: invidious-db, port: 5432, dbname: invidious }
         hmac_key: only-for-local-tests
@@ -21,6 +22,15 @@ services:
     depends_on:
       invidious-db:
         condition: service_healthy
+
+  beard-detector:
+    image: invidious-fork-beards:local
+    pull_policy: never
+    ports:
+      - 127.0.0.1::8000
+    cap_drop:
+      - ALL
+    read_only: true
 
   invidious-companion:
     image: quay.io/invidious/invidious-companion:latest

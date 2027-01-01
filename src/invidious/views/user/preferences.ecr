@@ -240,6 +240,13 @@
                     <input name="recommendations" id="recommendations" type="checkbox" <% if preferences.recommendations %>checked<% end %>>
                 </div>
 
+                <% if CONFIG.beard_detector_url %>
+                    <div class="pure-control-group">
+                        <label for="hide_beards"><%= I18n.translate(locale, "preferences_hide_beards_label") %></label>
+                        <input name="hide_beards" id="hide_beards" type="checkbox" <% if preferences.hide_beards %>checked<% end %>>
+                    </div>
+                <% end %>
+
                 <div class="pure-control-group">
                     <label for="annotations_subscribed"><%= I18n.translate(locale, "preferences_annotations_subscribed_label") %></label>
                     <input name="annotations_subscribed" id="annotations_subscribed" type="checkbox" <% if preferences.annotations_subscribed %>checked<% end %>>

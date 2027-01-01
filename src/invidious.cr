@@ -217,6 +217,10 @@ Invidious::Jobs.register Invidious::Jobs::InstanceListRefreshJob.new
 
 Invidious::Jobs.register Invidious::Jobs::RefreshRecommendationsJob.new
 
+if CONFIG.beard_detector_url
+  Invidious::Jobs.register Invidious::Jobs::FindBeardsJob.new
+end
+
 Invidious::Jobs.start_all
 
 def popular_videos
